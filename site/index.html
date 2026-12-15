@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sails — Technical Documentation</title>
+<meta name="description" content="How Sails works: architecture, stack, Discord and ChatGPT integrations, payments, security, deployment and the Future Edition roadmap.">
+<meta name="theme-color" content="#f6f7f2">
+<style>
+  :root{
+    --ink:#13212b; --ink-2:#33454f; --muted:#65757e;
+    --paper:#f6f7f2; --card:#ffffff; --line:#dfe4dc;
+    --blue:#2557d6; --blue-soft:#e8eefc; --mint:#bfe8d0; --mint-2:#e7f6ec;
+    --amber:#f5e2b8; --navy:#0d1f2d; --shadow:0 18px 50px rgba(19,33,43,.08);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --w:min(1180px,calc(100% - 48px));
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:88px}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  ::selection{background:var(--mint);color:var(--navy)}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--navy);color:#fff;padding:10px 16px;border-radius:0 0 8px 0;z-index:99}
+  .skip:focus{left:0}
+  header.top{position:sticky;top:0;z-index:50;background:rgba(246,247,242,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .top-in{width:var(--w);margin:0 auto;height:68px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:650;letter-spacing:-.02em}
+  .brand:hover{text-decoration:none}
+  .mark{width:30px;height:30px;border-radius:9px;background:var(--navy);display:grid;place-items:center;color:#fff;font-family:var(--serif);font-size:18px;font-weight:700}
+  .brand small{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;line-height:1}
+  .top-links{display:flex;align-items:center;gap:8px}
+  .top-links a{font-size:13.5px;color:var(--ink-2);padding:8px 11px;border-radius:8px}
+  .top-links a:hover{background:#fff;text-decoration:none}
+  .top-links a.cta{background:var(--navy);color:#fff}
+  .top-links a.cta:hover{background:#1b3448}
+  .wrap{width:var(--w);margin:0 auto}
+  .hero{padding:76px 0 56px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+  .hero:before{content:"";position:absolute;right:-140px;top:-160px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,var(--mint) 0%,rgba(191,232,208,0) 66%);opacity:.65;pointer-events:none}
+  .hero:after{content:"";position:absolute;right:150px;top:110px;width:220px;height:220px;border-radius:50%;border:1px dashed rgba(19,33,43,.18);pointer-events:none}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:650;letter-spacing:.13em;text-transform:uppercase;color:var(--blue);background:var(--blue-soft);border:1px solid #d3def8;padding:6px 11px;border-radius:999px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#2fa46a;box-shadow:0 0 0 4px rgba(47,164,106,.15)}
+  h1{font-family:var(--serif);font-weight:600;letter-spacing:-.035em;font-size:clamp(44px,7vw,82px);line-height:.98;margin:22px 0 18px;max-width:13ch}
+  h1 em{font-style:italic;color:var(--blue)}
+  .lede{font-size:clamp(17px,2vw,20px);color:var(--ink-2);max-width:64ch;margin:0 0 28px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:34px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:9px;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .btn:hover{text-decoration:none;border-color:#b9c3bb;transform:translateY(-1px)}
+  .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+  .btn.primary:hover{background:#1b3448}
+  .meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:900px}
+  .meta div{background:#fff;padding:14px 16px}
+  .meta b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:650;margin-bottom:3px}
+  .meta span{font-size:14px;color:var(--ink)}
+  .layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:56px;padding:46px 0 80px}
+  nav.side{position:sticky;top:92px;align-self:start;max-height:calc(100vh - 110px);overflow:auto;padding-right:4px}
+  .side .label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 10px 10px}
+  .side a{display:block;font-size:13.5px;color:var(--ink-2);padding:6px 10px;border-left:2px solid transparent;border-radius:0 6px 6px 0}
+  .side a:hover{background:#fff;text-decoration:none;color:var(--ink)}
+  .side a.active{color:var(--blue);border-left-color:var(--blue);background:#fff;font-weight:600}
+  .side .sub{padding-left:10px}
+  .side .sub a{font-size:12.5px;padding:4px 10px;color:var(--muted)}
+  .side .tools{margin:16px 8px 0;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
+  .side .tools button{font:inherit;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 9px;color:var(--ink-2);cursor:pointer}
+  .side .tools button:hover{border-color:#b9c3bb;color:var(--ink)}
+  main{min-width:0}
+  section{padding:0 0 52px;margin:0 0 48px;border-bottom:1px solid var(--line)}
+  section:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+  .num{font-family:var(--mono);font-size:12px;color:var(--blue);background:var(--blue-soft);padding:3px 7px;border-radius:6px}
+  h2{font-family:var(--serif);font-size:clamp(28px,3.4vw,40px);line-height:1.08;letter-spacing:-.025em;font-weight:600;margin:0}
+  h3{font-size:18px;letter-spacing:-.01em;margin:30px 0 8px;font-weight:700}
+  h4{font-size:14.5px;margin:20px 0 6px;font-weight:700;color:var(--ink)}
+  p{margin:0 0 12px;color:var(--ink-2)}
+  .sub-lead{color:var(--muted);font-size:15px;margin:6px 0 24px;max-width:70ch}
+  ul,ol{margin:0 0 14px;padding-left:22px;color:var(--ink-2)}
+  li{margin:3px 0}
+  li>ul,li>ol{margin-top:4px}
+  strong{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.88em;background:#edf0e9;border:1px solid #e1e5dc;padding:1px 5px;border-radius:5px;color:#20343f;word-break:break-word}
+  pre{position:relative;background:var(--navy);color:#e8eef2;border-radius:12px;padding:18px 18px;overflow:auto;font-family:var(--mono);font-size:12.7px;line-height:1.62;margin:14px 0 20px;box-shadow:var(--shadow)}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit;word-break:normal}
+  pre .copy{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#dfe8ee;font:inherit;font-size:11px;padding:4px 8px;border-radius:6px;cursor:pointer;opacity:0;transition:.15s}
+  pre:hover .copy{opacity:1}
+  pre .copy:hover{background:rgba(255,255,255,.18)}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px}
+  .card h4{margin:0 0 6px}
+  .card p{font-size:14px;margin:0;color:var(--muted)}
+  .card .tag{display:inline-block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--blue);margin-bottom:8px}
+  .note{border-left:3px solid var(--blue);background:var(--blue-soft);padding:13px 16px;border-radius:0 9px 9px 0;margin:16px 0;font-size:14.5px;color:#223d72}
+  .warn{border-left:3px solid #c98a14;background:#fdf5e4;padding:13px 16px;border-radius:0 9px 9px 0;margin:16px 0;font-size:14.5px;color:#6b4a0b}
+  .ok{border-left:3px solid #2fa46a;background:var(--mint-2);padding:13px 16px;border-radius:0 9px 9px 0;margin:16px 0;font-size:14.5px;color:#1c5c3c}
+  .note p,.warn p,.ok p{margin:0;color:inherit}
+  table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:13.7px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:#fafbf8;font-weight:700}
+  tr:last-child td{border-bottom:0}
+  td code{font-size:.9em}
+  .flow{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;overflow:auto;margin:14px 0 20px;font-family:var(--mono);font-size:12.3px;line-height:1.7;color:var(--ink-2);white-space:pre}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--mint-2);color:#1c6b45;border:1px solid #c9e9d5}
+  .kbd{font-family:var(--mono);font-size:11px;border:1px solid #cfd6cc;border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:#fff}
+  .footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);font-size:13px}
+  .footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+  .mobile-nav{display:none}
+  .js .reveal{opacity:0;transform:translateY(10px)}
+  .js .reveal.in{opacity:1;transform:none;transition:opacity .5s ease,transform .5s ease}
+  @media (max-width:960px){
+    :root{--w:calc(100% - 32px)}
+    .layout{grid-template-columns:1fr;gap:0;padding-top:28px}
+    nav.side{display:none}
+    .mobile-nav{display:block;margin:0 0 26px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+    .mobile-nav select{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:7px;padding:8px;background:#fff;color:var(--ink)}
+    .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .g3{grid-template-columns:1fr}
+    .hero{padding:48px 0 40px}
+    .hero:after{display:none}
+    .top-links a:not(.cta){display:none}
+  }
+  @media (max-width:680px){
+    .g2{grid-template-columns:1fr}
+    .meta{grid-template-columns:1fr}
+    h1{font-size:46px}
+    .top-in{height:62px}
+    .brand small{display:none}
+  }
+  @media print{
+    header.top,nav.side,.hero-actions,.mobile-nav,.copy,.footer{display:none!important}
+    body{background:#fff;font-size:11pt}
+    .layout{display:block;padding:0}
+    .hero{padding:0 0 24px;border:0}
+    section{page-break-inside:avoid;border-bottom:1px solid #ddd;margin-bottom:24px;padding-bottom:24px}
+    pre{box-shadow:none;background:#f4f4f4;color:#111;border:1px solid #ddd}
+    a{color:#111}
+  }
+</style>
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#top" aria-label="Sails documentation home">
+      <span class="mark">s</span>
+      <span>sails<small>Technical documentation</small></span>
+    </a>
+    <div class="top-links">
+      <a href="#overview">Overview</a>
+      <a href="#discord">Discord</a>
+      <a href="#chatgpt">ChatGPT</a>
+      <a href="#future">Future Edition</a>
+      <a class="cta" href="https://sails-web-production-1b17c629.up.railway.app" target="_blank" rel="noopener">Open Sails ↗</a>
+    </div>
+  </div>
+</header>
+
+<div id="top"></div>
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span> Live on Arc Testnet</span>
+    <h1>How <em>Sails</em> is built.</h1>
+    <p class="lede">A complete technical guide to the social payments platform: the stack, the payment engine, Discord and ChatGPT connections, security, deployment, and what comes next.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="https://sails-web-production-1b17c629.up.railway.app" target="_blank" rel="noopener">Open the live app ↗</a>
+      <a class="btn" href="https://sails-web-production-1b17c629.up.railway.app/docs" target="_blank" rel="noopener">User guide ↗</a>
+      <button class="btn" type="button" onclick="window.print()">Print / save PDF</button>
+    </div>
+    <div class="meta">
+      <div><b>Network</b><span>Arc Testnet · 5042002</span></div>
+      <div><b>Stack</b><span>Next.js 16 · Node 22 · Postgres 16</span></div>
+      <div><b>Integrations</b><span>Discord · ChatGPT · Privy</span></div>
+      <div><b>Hosting</b><span>Railway</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap layout">
+  <nav class="side" aria-label="Documentation sections">
+    <p class="label">Contents</p>
+    <div id="navlinks">
+      <a href="#overview">1. Overview</a>
+      <a href="#architecture">2. Architecture</a>
+      <a href="#stack">3. Technology stack</a>
+      <a href="#accounts">4. Accounts &amp; wallets</a>
+      <a href="#payments">5. Payment lifecycle</a>
+      <a href="#discord">6. Discord</a>
+      <div class="sub">
+        <a href="#discord-setup">Setup</a>
+        <a href="#discord-flow">Linking &amp; hand-off</a>
+      </div>
+      <a href="#chatgpt">7. ChatGPT</a>
+      <div class="sub">
+        <a href="#chatgpt-setup">Enabling it</a>
+        <a href="#chatgpt-protocol">OAuth &amp; MCP</a>
+      </div>
+      <a href="#config">8. Configuration</a>
+      <a href="#api">9. API reference</a>
+      <a href="#security">10. Security</a>
+      <a href="#deploy">11. Deployment</a>
+      <a href="#ops">12. Operations</a>
+      <a href="#troubleshooting">13. Troubleshooting</a>
+      <a href="#future">14. Future Edition</a>
+      <a href="#recovery">15. Recovery notes</a>
+    </div>
+    <div class="tools">
+      <button type="button" id="expandAll">Expand all</button>
+      <button type="button" id="collapseAll">Collapse</button>
+    </div>
+  </nav>
+
+  <main id="main">
+    <div class="mobile-nav">
+      <select onchange="if(this.value)location.hash=this.value" aria-label="Jump to section">
+        <option value="">Jump to a section…</option>
+        <option value="#overview">1. Overview</option>
+        <option value="#architecture">2. Architecture</option>
+        <option value="#stack">3. Technology stack</option>
+        <option value="#accounts">4. Accounts &amp; wallets</option>
+        <option value="#payments">5. Payment lifecycle</option>
+        <option value="#discord">6. Discord</option>
+        <option value="#chatgpt">7. ChatGPT</option>
+        <option value="#config">8. Configuration</option>
+        <option value="#api">9. API reference</option>
+        <option value="#security">10. Security</option>
+        <option value="#deploy">11. Deployment</option>
+        <option value="#ops">12. Operations</option>
+        <option value="#troubleshooting">13. Troubleshooting</option>
+        <option value="#future">14. Future Edition</option>
+        <option value="#recovery">15. Recovery notes</option>
+      </select>
+    </div>
+
+    <section id="overview" class="reveal">
+      <div class="sec-head"><span class="num">01</span><h2>What Sails is</h2></div>
+      <p class="sub-lead">Sails turns a verified social identity into a payable destination for test USDC on Arc Testnet.</p>
+      <p>Sails is a social payments application. A user signs in with <strong>Privy</strong>, gets an embedded wallet, claims a unique <strong>Sails username</strong>, and verifies the wallet address where they want to receive funds. From there they can send, receive and request test USDC by username, Arc wallet address or Discord member — and check the same account from ChatGPT.</p>
+      <div class="grid g3">
+        <div class="card"><span class="tag">Identity</span><h4>One account</h4><p>Privy login, embedded wallet, username, linked Discord and verified receiving addresses all resolve to one user.</p></div>
+        <div class="card"><span class="tag">Payments</span><h4>Wallet-authorized</h4><p>Sails prepares and verifies the transfer, but only the user's wallet can authorize and broadcast it.</p></div>
+        <div class="card"><span class="tag">Surfaces</span><h4>Web · Discord · ChatGPT</h4><p>The same account and payment history across the web app, a Discord bot and a read-only ChatGPT connector.</p></div>
+      </div>
+      <div class="note"><p><strong>Testnet only.</strong> Sails runs on Arc Testnet with test USDC. It is a simulation product, not a custody service or a mainnet payments system. Sails never holds user funds.</p></div>
+      <h3>Branding vs. code naming</h3>
+      <p>The public product is <strong>Sails</strong>. The database and source keep the internal name <strong>Rails</strong> — tables such as <code>rails_users</code>, <code>rails_payments</code>, and packages such as <code>@rails/backend</code>. This is expected and does not change behaviour.</p>
+      <h3>Live deployment</h3>
+      <table>
+        <tr><th>Item</th><th>Value</th></tr>
+        <tr><td>Public app</td><td><a href="https://sails-web-production-1b17c629.up.railway.app" target="_blank" rel="noopener">sails-web-production-1b17c629.up.railway.app</a></td></tr>
+        <tr><td>Hosting</td><td>Railway — project <code>Sails</code></td></tr>
+        <tr><td>Services</td><td><code>sails-web</code> (public) · <code>sails-api</code> (private) · <code>Postgres</code></td></tr>
+        <tr><td>Chain</td><td>Arc Testnet · chain ID <code>5042002</code></td></tr>
+        <tr><td>Asset</td><td>Test USDC · <code>0x3600000000000000000000000000000000000000</code></td></tr>
+        <tr><td>Integrations</td><td>Discord enabled · ChatGPT enabled · Privy auth</td></tr>
+      </table>
+      <h3>Health checks</h3>
+      <pre><code>GET /api/v1/health   → {"ok":true}
+GET /api/v1/ready    → {"ready":true}
+GET /api/v1/config   → public integration + payment config</code></pre>
+    </section>
+
+    <section id="architecture" class="reveal">
+      <div class="sec-head"><span class="num">02</span><h2>Architecture</h2></div>
+      <p class="sub-lead">A public Next.js web service, a private Node API, one Postgres database, and a worker loop inside the API.</p>
+      <div class="flow">                       ┌──────────────────────────────┐
+                       │          Browser             │
+                       │  Next.js app + Privy SDK     │
+                       └──────────────┬───────────────┘
+                                      │ HTTPS
+                       ┌──────────────▼───────────────┐
+                       │        sails-web             │
+                       │  Next.js 16 / React 19       │
+                       │  public Railway service      │
+                       │  rewrites /api/v1/* ───────┐ │
+                       └────────────────────────────┼─┘
+                                                    │ private network
+                       ┌────────────────────────────▼─┐
+                       │        sails-api             │
+                       │  Node 22 + Express 5         │
+                       │  auth · payments · Discord   │
+                       │  ChatGPT MCP · worker loop   │
+                       └───────┬──────────────┬───────┘
+                               │              │
+                 ┌─────────────▼───┐   ┌──────▼──────────────┐
+                 │  PostgreSQL 16  │   │  Arc Testnet RPC    │
+                 │  Sails schema   │   │  viem public client │
+                 └─────────────────┘   └─────────────────────┘
+
+External services
+  Privy    → authentication, embedded wallets, linked social accounts
+  Discord  → OAuth identity linking + signed slash-command interactions
+  ChatGPT  → OAuth 2.1 + MCP connector (read-only account tools)</div>
+      <div class="grid g2">
+        <div class="card"><span class="tag">sails-web</span><h4>Public surface</h4><p>Server-rendered UI, landing and account pages, Privy provider, and the API rewrite that keeps <code>sails-api</code> private.</p></div>
+        <div class="card"><span class="tag">sails-api</span><h4>Authority</h4><p>Sessions, identity resolution, wallet verification, the payment state machine, Discord interactions and the MCP server.</p></div>
+        <div class="card"><span class="tag">Postgres</span><h4>Source of truth</h4><p>Users, identities, destinations, payment intents, requests, OAuth grants, audit events, rate windows and alerts.</p></div>
+        <div class="card"><span class="tag">Worker</span><h4>Settlement safety net</h4><p>Runs every 10 seconds: reconciles submitted payments, discovers broadcasts, expires stale rows, prunes ephemera and raises alerts.</p></div>
+      </div>
+      <h3>Request path</h3>
+      <ol>
+        <li>Browser calls the web origin.</li>
+        <li><code>sails-web</code> serves the page or rewrites <code>/api/v1/*</code> to the private API.</li>
+        <li><code>sails-api</code> validates the session, origin, rate limit and JSON shape.</li>
+        <li>Postgres holds the state; Arc RPC verifies money movement.</li>
+        <li>Responses are <code>no-store</code> and carry an <code>X-Request-Id</code> for tracing.</li>
+      </ol>
+    </section>
+
+    <section id="stack" class="reveal">
+      <div class="sec-head"><span class="num">03</span><h2>Technology stack</h2></div>
+      <p class="sub-lead">Everything is JavaScript/TypeScript on Node 22, with Postgres and Arc as the data and settlement layers.</p>
+      <h3>Frontend</h3>
+      <table>
+        <tr><th>Technology</th><th>Version</th><th>Role</th></tr>
+        <tr><td>Next.js</td><td><code>16.4.6</code></td><td>App Router, server rendering, standalone output</td></tr>
+        <tr><td>React</td><td><code>19.3.1</code></td><td>UI runtime</td></tr>
+        <tr><td>TypeScript</td><td><code>~5.9.3</code></td><td>Type safety</td></tr>
+        <tr><td>Tailwind CSS</td><td><code>3.4.x</code></td><td>Styling</td></tr>
+        <tr><td>Privy React Auth</td><td><code>3.52.x</code></td><td>Login and embedded wallet</td></tr>
+        <tr><td>viem</td><td><code>2.58.x</code></td><td>Wallet and transaction helpers</td></tr>
+      </table>
+      <h3>Backend</h3>
+      <table>
+        <tr><th>Technology</th><th>Version</th><th>Role</th></tr>
+        <tr><td>Node.js</td><td><code>≥22.13</code></td><td>Native ESM runtime</td></tr>
+        <tr><td>Express</td><td><code>5.2.x</code></td><td>HTTP API and routers</td></tr>
+        <tr><td>PostgreSQL driver</td><td><code>pg 8.23.x</code></td><td>Connection pool and queries</td></tr>
+        <tr><td>Helmet</td><td><code>8.1.x</code></td><td>Security headers</td></tr>
+        <tr><td>Privy Node SDK</td><td><code>0.42.x</code></td><td>Token verification and profile sync</td></tr>
+        <tr><td>viem</td><td><code>2.58.7</code></td><td>Arc RPC, ABI encoding, signature verification</td></tr>
+        <tr><td>MCP SDK</td><td><code>1.32.2</code></td><td>ChatGPT connector tools</td></tr>
+        <tr><td>AJV</td><td><code>8.20.x</code></td><td>Schema validation</td></tr>
+      </table>
+      <h3>Infrastructure</h3>
+      <ul>
+        <li><strong>Railway</strong> — project hosting, private networking, Postgres volume and health checks.</li>
+        <li><strong>Docker</strong> — production images built from multi-stage Dockerfiles.</li>
+        <li><strong>PostgreSQL 16</strong> — primary datastore; migrations run at boot.</li>
+        <li><strong>Arc Testnet</strong> — EVM-compatible chain with test USDC.</li>
+      </ul>
+      <h3>Frontend routes</h3>
+      <pre><code>/                    landing page
+/login               Privy sign-in
+/dashboard           account dashboard
+/send                create a payment
+/receive             receiving address, QR, receipt import
+/request             create a payment request
+/requests            request inbox / outbox
+/history             payment history
+/payments/[id]       review and status
+/security            sessions and account security
+/connect/chatgpt     ChatGPT consent screen
+/docs                user guide</code></pre>
+    </section>
+
+    <section id="accounts" class="reveal">
+      <div class="sec-head"><span class="num">04</span><h2>Accounts &amp; wallets</h2></div>
+      <p class="sub-lead">Privy is the identity authority; Sails maps it to local users, sessions and verified receiving wallets.</p>
+      <h3>Sign-in flow</h3>
+      <ol>
+        <li>The browser signs in with Privy — email, social account or wallet.</li>
+        <li>The frontend posts the Privy access token to <code>POST /api/v1/auth/privy</code>.</li>
+        <li>The API verifies the token with Privy and creates or updates the local user.</li>
+        <li>Linked social accounts are mirrored into <code>rails_identities</code>.</li>
+        <li>The embedded Ethereum wallet becomes <code>embedded_address</code> and a receiving destination.</li>
+        <li>A Sails session cookie is issued. Only a hash of the session token is stored.</li>
+      </ol>
+      <div class="note"><p>Legacy password routes still exist in the backend, but they are disabled in Privy mode and return <code>404 Use your Privy account.</code></p></div>
+      <h3>Usernames</h3>
+      <ul>
+        <li>Unique, resolved case-insensitively.</li>
+        <li>Format: a Sails username such as <code>@alex</code>.</li>
+        <li>Required to request USDC by username.</li>
+        <li>Resolution maps a username to a user, an active identity and a default wallet.</li>
+      </ul>
+      <h3>Wallet verification</h3>
+      <div class="flow">POST /payment-destinations/challenge
+        → nonce + message
+        → user signs with wallet
+POST /payment-destinations
+        → signature verified
+        → address saved (first one becomes default)
+POST /payment-destinations/:id/default
+        → switch receiving address</div>
+      <p>An address can only be claimed once across the platform. Removing a wallet requires an account mutation proof, and changing the default requires a valid session.</p>
+      <h3>Identity tables</h3>
+      <table>
+        <tr><th>Table</th><th>Purpose</th></tr>
+        <tr><td><code>rails_users</code></td><td>Account, status, username, Privy DID, embedded address</td></tr>
+        <tr><td><code>rails_sessions</code></td><td>Hashed session tokens, expiry, revocation, Privy session ID</td></tr>
+        <tr><td><code>rails_identities</code></td><td>Linked Discord, GitHub and social identities</td></tr>
+        <tr><td><code>rails_destinations</code></td><td>Verified receiving wallets; one default per user/network</td></tr>
+        <tr><td><code>rails_wallet_challenges</code></td><td>Short-lived ownership challenges</td></tr>
+        <tr><td><code>rails_link_grants</code></td><td>One-time Discord linking codes</td></tr>
+      </table>
+    </section>
+
+    <section id="payments" class="reveal">
+      <div class="sec-head"><span class="num">05</span><h2>Payment lifecycle</h2></div>
+      <p class="sub-lead">Every payment is intent-bound, wallet-authorized and independently verified on-chain before settlement.</p>
+      <h3>Create an intent</h3>
+      <p><code>POST /api/v1/payment-intents</code> requires an <code>Idempotency-Key</code> UUID and exactly one recipient selector:</p>
+      <pre><code>{
+  "recipientUsername": "alex",
+  "provider": "arc-testnet",
+  "amount": "25.00"
+}</code></pre>
+      <p>Selectors: <code>recipientUsername</code>, <code>recipientAddress</code>, <code>recipientDiscordId</code>, <code>startId</code> (Discord hand-off) or <code>requestId</code> (accept a request). Amounts range from 0.000001 to 100 USDC with up to six decimals.</p>
+      <h3>State machine</h3>
+      <div class="flow">AWAITING_AUTHORIZATION
+        │ wallet signature
+        ▼
+    AUTHORIZED
+        │ browser broadcasts / worker discovers
+        ▼
+    SUBMITTED
+        │ 3 confirmations + independent verification
+        ▼
+     SETTLED
+
+Any active state → FAILED · EXPIRED · REORG_DETECTED · REQUIRES_REVIEW</div>
+      <h3>What the sender signs</h3>
+      <p>The wallet signs a human-readable authorization message containing the origin, environment, intent ID, sender account and wallet, recipient username/Discord ID and wallet, amount, zero platform fee, chain ID, token address, gas note, expiry and nonce. The signature is verified with <code>viem.verifyMessage</code>; no social identifiers go on-chain.</p>
+      <h3>Transaction binding</h3>
+      <p>The transfer calldata is the standard ERC-20 <code>transfer(to, amount)</code> followed by a 32-byte commitment:</p>
+      <pre><code>sha256("rails-arc-payment-v1|" + intentId + "|" + challengeNonce)</code></pre>
+      <p>This binds the exact authorized intent to the transaction. The exact bytes are simulated with Arc RPC before the wallet is asked to sign or broadcast.</p>
+      <h3>Independent verification</h3>
+      <ul>
+        <li>Chain ID must be <code>5042002</code>.</li>
+        <li>Transaction <code>from</code>, <code>to</code>, <code>value</code>, calldata and nonce must match the intent.</li>
+        <li>The receipt must exist after the anchor block, with exactly one matching, non-removed <code>Transfer</code> log.</li>
+        <li>The block hash must still be canonical, with at least <strong>3 confirmations</strong> and <code>status = success</code>.</li>
+        <li>If the browser closes, the worker scans logs by sender and recipient and recovers the broadcast.</li>
+        <li>A reorg becomes <code>REORG_DETECTED</code> or <code>REQUIRES_REVIEW</code> — never an automatic settlement.</li>
+      </ul>
+      <h3>Payment requests</h3>
+      <p>Requests use the same idempotency discipline. Status is <code>OPEN</code>, <code>ACCEPTED</code>, <code>DECLINED</code> or <code>EXPIRED</code>. Limits: five requests per hour and no duplicate open/declined request to the same target within 24 hours. Accepting uses the original amount and provider.</p>
+      <h3>Receiving and receipts</h3>
+      <ul>
+        <li><code>GET /wallet/balance</code> reads the default destination's USDC balance.</li>
+        <li><code>GET /wallet/receipts</code> lists imported inbound transfers.</li>
+        <li><code>POST /wallet/receipts</code> verifies an Arc transaction hash and stores only transfers sent to a wallet the user owns.</li>
+      </ul>
+    </section>
+
+    <section id="discord" class="reveal">
+      <div class="sec-head"><span class="num">06</span><h2>Discord integration</h2></div>
+      <p class="sub-lead">Discord is both an identity provider and a private command surface. The bot never moves money.</p>
+      <div class="grid g2">
+        <div class="card"><span class="tag">Commands</span><h4>Seven entry points</h4><p><code>/link</code>, <code>/send</code>, <code>/request</code>, <code>/profile</code>, <code>/history</code>, <code>/balance</code> and <code>/help</code>.</p></div>
+        <div class="card"><span class="tag">Safety</span><h4>Private hand-off</h4><p>Commands reply privately with a short-lived Sails link. Review, authorization and broadcast always happen in the web app.</p></div>
+      </div>
+      <h3 id="discord-setup">Discord application setup</h3>
+      <ol>
+        <li>Create an application at <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">discord.com/developers/applications</a>.</li>
+        <li>Copy the <strong>Application ID</strong> to <code>DISCORD_CLIENT_ID</code>.</li>
+        <li>Copy the <strong>Public Key</strong> to <code>DISCORD_PUBLIC_KEY</code>.</li>
+        <li>Copy the <strong>OAuth2 Client Secret</strong> to <code>DISCORD_CLIENT_SECRET</code>.</li>
+        <li>Create a bot token for command registration only: <code>DISCORD_BOT_TOKEN</code>.</li>
+        <li>Create a test guild and copy its ID to <code>DISCORD_TEST_GUILD_ID</code>.</li>
+        <li>Add the OAuth redirect <code>https://&lt;your-domain&gt;/api/v1/identities/discord/callback</code>.</li>
+        <li>Set the Interactions Endpoint URL to <code>https://&lt;your-domain&gt;/api/v1/integrations/discord/interactions</code>.</li>
+        <li>Install the app with scopes <code>bot</code> and <code>applications.commands</code>. The install URL is exposed in <code>GET /api/v1/config</code>.</li>
+      </ol>
+      <h3>Register commands</h3>
+      <pre><code>cd backend
+DISCORD_CLIENT_ID=... \
+DISCORD_TEST_GUILD_ID=... \
+DISCORD_BOT_TOKEN=... \
+node v1/register-commands.js</code></pre>
+      <p>This calls <code>PUT /applications/{app}/guilds/{guild}/commands</code> with the definitions in <code>v1/discord.js</code>.</p>
+      <h3>Interaction security</h3>
+      <ul>
+        <li>The raw body is read with <code>express.raw</code> <strong>before</strong> JSON parsing, so the Ed25519 signature covers the exact bytes Discord sent.</li>
+        <li>Headers: <code>X-Signature-Ed25519</code> and <code>X-Signature-Timestamp</code>; timestamps outside ±5 minutes are rejected.</li>
+        <li>Application ID, guild ID, user ID and command name are validated.</li>
+        <li>Interaction IDs are unique in <code>rails_discord_interactions</code>, preventing replays.</li>
+        <li>Pre-verification rate limiting bounds total work; signed users get 8 commands per minute.</li>
+        <li>If the database is busy, the bot acknowledges with a private "busy" message and performs no financial action.</li>
+      </ul>
+      <h3 id="discord-flow">Linking flow</h3>
+      <div class="flow">/link
+  → one-time link grant (10 minutes)
+  → https://&lt;app&gt;/dashboard?link=&lt;token&gt;
+  → user signs in (or is already signed in)
+  → Sails verifies the grant + account proof
+  → rails_identities row links the Discord user ID</div>
+      <p>Discord login only works after linking. An unknown Discord account is told to sign in and link first.</p>
+      <h3>Payment hand-off</h3>
+      <div class="flow">/send @member
+  → resolve both Discord IDs to active Sails users + verified wallets
+  → create rails_social_starts row (10 minutes)
+  → private reply: https://&lt;app&gt;/send?start=&lt;id&gt;
+  → user reviews, authorizes and broadcasts in Sails</div>
+      <p>Discord responses use <code>flags: 64</code> (private) and disallow mentions. The same hand-off model powers <code>/request</code>.</p>
+    </section>
+
+    <section id="chatgpt" class="reveal">
+      <div class="sec-head"><span class="num">07</span><h2>ChatGPT integration</h2></div>
+      <p class="sub-lead">A read-only MCP connector lets ChatGPT answer account questions without ever moving money.</p>
+      <div class="grid g2">
+        <div class="card"><span class="tag">Tools</span><h4>Four read-only tools</h4><p><code>get_balance</code>, <code>get_payment_status</code>, <code>get_transaction_history</code> and <code>open_rails_guide</code>.</p></div>
+        <div class="card"><span class="tag">Boundary</span><h4>No write access</h4><p>ChatGPT cannot create, authorize or broadcast payments. Every financial action returns to the Sails website.</p></div>
+      </div>
+      <h3>Protocol endpoints</h3>
+      <table>
+        <tr><th>Endpoint</th><th>Purpose</th></tr>
+        <tr><td><code>GET /.well-known/oauth-protected-resource</code></td><td>Protected-resource metadata</td></tr>
+        <tr><td><code>GET /.well-known/oauth-authorization-server</code></td><td>Authorization-server metadata</td></tr>
+        <tr><td><code>GET /api/v1/chatgpt/authorize</code></td><td>OAuth authorization with PKCE S256</td></tr>
+        <tr><td><code>POST /api/v1/chatgpt/token</code></td><td>Authorization-code exchange</td></tr>
+        <tr><td><code>POST /api/v1/chatgpt/mcp</code></td><td>MCP Streamable HTTP endpoint</td></tr>
+        <tr><td><code>GET /api/v1/chatgpt/connection</code></td><td>Connection status for the signed-in user</td></tr>
+        <tr><td><code>DELETE /api/v1/chatgpt/connection</code></td><td>Revoke ChatGPT access</td></tr>
+      </table>
+      <h3 id="chatgpt-protocol">OAuth model</h3>
+      <ul>
+        <li>Public client: <code>token_endpoint_auth_methods_supported: ["none"]</code>.</li>
+        <li>Authorization code + PKCE <code>S256</code>.</li>
+        <li>Scope: <code>rails.account.read</code>.</li>
+        <li>Access token: 43-character opaque token, stored only as a digest, valid for one hour.</li>
+        <li>Authorization codes: 90-second lifetime, single use.</li>
+        <li>Consent page: <code>/connect/chatgpt?request=&lt;id&gt;</code>; the user must be signed in.</li>
+        <li>The redirect includes <code>iss</code>. Revoking deletes the grant; every MCP call also checks the underlying Sails session.</li>
+      </ul>
+      <h3 id="chatgpt-setup">Enable the connector</h3>
+      <ol>
+        <li>Create the ChatGPT/OpenAI connector for Sails.</li>
+        <li>Set <code>CHATGPT_OAUTH_CLIENT_ID</code> and <code>CHATGPT_OAUTH_REDIRECT_URI</code> to the exact values OpenAI shows.</li>
+        <li>Restart the API.</li>
+        <li>Confirm <code>GET /api/v1/config</code> reports <code>chatgptEnabled: true</code>.</li>
+        <li>In ChatGPT, add the Sails connector, sign in, review the scope and approve.</li>
+        <li>Disconnect from <strong>Connected accounts</strong> in Sails or with <code>DELETE /api/v1/chatgpt/connection</code>.</li>
+      </ol>
+      <p>The redirect must match one of:</p>
+      <pre><code>https://chatgpt.com/connector_platform_oauth_redirect
+https://chatgpt.com/connector/oauth/&lt;client-id&gt;</code></pre>
+      <h3>MCP behaviour</h3>
+      <ul>
+        <li>Requires <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+        <li><code>POST</code> only; JSON responses; no server-side MCP session.</li>
+        <li>Allowed origins: <code>APP_URL</code> and <code>https://chatgpt.com</code>.</li>
+        <li>Rate limits: 120 requests/minute per IP and 30/minute per user.</li>
+      </ul>
+    </section>
+
+    <section id="config" class="reveal">
+      <div class="sec-head"><span class="num">08</span><h2>Configuration</h2></div>
+      <p class="sub-lead">The API validates every variable at startup and refuses to boot with an unsafe combination.</p>
+      <div class="warn"><p><strong>Never commit real values.</strong> Use Railway variables or a managed secret store. Rotate any credential that has appeared in container metadata, logs or shared transcripts.</p></div>
+      <h3>Core</h3>
+      <table>
+        <tr><th>Variable</th><th>Required</th><th>Notes</th></tr>
+        <tr><td><code>DATABASE_URL</code></td><td>Yes</td><td>Postgres connection string. Do not put <code>sslmode</code> in the URL; use <code>PG_CA_PEM</code> for verified TLS.</td></tr>
+        <tr><td><code>APP_URL</code></td><td>Yes</td><td>Exact public origin, no path/query/trailing mismatch.</td></tr>
+        <tr><td><code>PORT</code></td><td>No</td><td>API port, default <code>4000</code>.</td></tr>
+        <tr><td><code>APP_ENV</code></td><td>No</td><td><code>development</code>, <code>test</code> or <code>staging</code>.</td></tr>
+        <tr><td><code>NODE_ENV</code></td><td>No</td><td><code>production</code> is only accepted with <code>APP_ENV=staging</code>.</td></tr>
+        <tr><td><code>RATE_LIMIT_SECRET</code></td><td>Staging</td><td>At least 32 characters; HMAC key for rate-limit buckets.</td></tr>
+        <tr><td><code>TRUSTED_PROXY_IP</code></td><td>No</td><td>Only when a trusted reverse proxy supplies the client IP.</td></tr>
+        <tr><td><code>PG_CA_PEM</code></td><td>No</td><td>CA certificate for verified Postgres TLS.</td></tr>
+      </table>
+      <h3>Payments</h3>
+      <table>
+        <tr><th>Variable</th><th>Default</th><th>Notes</th></tr>
+        <tr><td><code>PAYMENT_PROVIDER</code></td><td><code>mock</code></td><td><code>mock</code> or <code>arc-testnet</code>.</td></tr>
+        <tr><td><code>ARC_TESTNET_RPC</code></td><td><code>https://rpc.testnet.arc.io</code></td><td>Must be HTTPS.</td></tr>
+        <tr><td><code>HOURLY_INTENT_LIMIT</code></td><td><code>15</code></td><td>Max <code>1000</code>.</td></tr>
+        <tr><td><code>DAILY_AMOUNT_LIMIT_ATOMIC</code></td><td><code>200000000</code></td><td>200 USDC in atomic units; max <code>1000000000</code>.</td></tr>
+      </table>
+      <h3>Privy</h3>
+      <table>
+        <tr><th>Variable</th><th>Required</th><th>Notes</th></tr>
+        <tr><td><code>PRIVY_APP_ID</code></td><td>Yes (Privy mode)</td><td>Public app ID.</td></tr>
+        <tr><td><code>PRIVY_APP_SECRET</code></td><td>Yes (Privy mode)</td><td>Server-only secret; never expose to the browser.</td></tr>
+      </table>
+      <p>With no Privy credentials and <code>APP_ENV=test</code>, the API falls back to fixture auth.</p>
+      <h3>Discord</h3>
+      <table>
+        <tr><th>Variable</th><th>Required</th><th>Notes</th></tr>
+        <tr><td><code>DISCORD_CLIENT_ID</code></td><td>Yes for Discord</td><td>16–20 digit application ID.</td></tr>
+        <tr><td><code>DISCORD_CLIENT_SECRET</code></td><td>Yes for OAuth</td><td>OAuth2 client secret.</td></tr>
+        <tr><td><code>DISCORD_PUBLIC_KEY</code></td><td>Yes</td><td>64 hex characters; verifies interaction signatures.</td></tr>
+        <tr><td><code>DISCORD_TEST_GUILD_ID</code></td><td>Yes</td><td>Guild where commands are registered and accepted.</td></tr>
+        <tr><td><code>DISCORD_BOT_TOKEN</code></td><td>Registration only</td><td>Used by <code>register-commands.js</code>, not the interaction endpoint.</td></tr>
+        <tr><td><code>DISCORD_REDIRECT_URI</code></td><td>No</td><td>If set, must equal <code>${APP_URL}/api/v1/identities/discord/callback</code>.</td></tr>
+      </table>
+      <h3>ChatGPT</h3>
+      <table>
+        <tr><th>Variable</th><th>Required</th><th>Notes</th></tr>
+        <tr><td><code>CHATGPT_OAUTH_CLIENT_ID</code></td><td>To enable</td><td>8–128 chars, <code>[A-Za-z0-9_-]</code>.</td></tr>
+        <tr><td><code>CHATGPT_OAUTH_REDIRECT_URI</code></td><td>To enable</td><td>Exact official ChatGPT connector redirect.</td></tr>
+      </table>
+    </section>
+
+    <section id="api" class="reveal">
+      <div class="sec-head"><span class="num">09</span><h2>API reference</h2></div>
+      <p class="sub-lead">All routes are under <code>/api/v1</code>. Mutations require JSON and the exact <code>APP_URL</code> origin.</p>
+      <h3>Public</h3>
+      <table>
+        <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+        <tr><td>GET</td><td><code>/health</code></td><td>Liveness</td></tr>
+        <tr><td>GET</td><td><code>/ready</code></td><td>Worker heartbeat / readiness</td></tr>
+        <tr><td>GET</td><td><code>/config</code></td><td>Public integrations and payment config</td></tr>
+        <tr><td>GET</td><td><code>/openapi.json</code></td><td>OpenAPI document</td></tr>
+      </table>
+      <h3>Auth and account</h3>
+      <table>
+        <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+        <tr><td>POST</td><td><code>/auth/privy</code></td><td>Exchange a Privy token for a Sails session</td></tr>
+        <tr><td>GET</td><td><code>/auth/settings</code></td><td>Auth mode, Privy app ID, linked platforms</td></tr>
+        <tr><td>GET</td><td><code>/auth/sessions</code></td><td>List sessions</td></tr>
+        <tr><td>DELETE</td><td><code>/auth/sessions/:id</code></td><td>Revoke a session</td></tr>
+        <tr><td>POST</td><td><code>/auth/logout</code></td><td>Sign out</td></tr>
+        <tr><td>GET</td><td><code>/users/me</code></td><td>Current profile</td></tr>
+        <tr><td>PATCH</td><td><code>/users/me</code></td><td>Update username / profile</td></tr>
+        <tr><td>DELETE</td><td><code>/users/me</code></td><td>Delete account</td></tr>
+        <tr><td>GET</td><td><code>/security-events</code></td><td>Recent audit events for the user</td></tr>
+      </table>
+      <h3>Identities and wallets</h3>
+      <table>
+        <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+        <tr><td>GET</td><td><code>/identities</code></td><td>List linked identities</td></tr>
+        <tr><td>DELETE</td><td><code>/identities/:id</code></td><td>Unlink identity with proof</td></tr>
+        <tr><td>POST</td><td><code>/identities/discord/connect</code></td><td>Start Discord link OAuth</td></tr>
+        <tr><td>GET</td><td><code>/identities/discord/callback</code></td><td>Discord OAuth callback</td></tr>
+        <tr><td>POST</td><td><code>/identities/privy/sync</code></td><td>Re-sync Privy profile</td></tr>
+        <tr><td>POST</td><td><code>/identities/github/challenge</code></td><td>Start GitHub link</td></tr>
+        <tr><td>POST</td><td><code>/identities/github/verify</code></td><td>Verify GitHub proof</td></tr>
+        <tr><td>GET</td><td><code>/payment-destinations</code></td><td>List receiving wallets</td></tr>
+        <tr><td>POST</td><td><code>/payment-destinations/challenge</code></td><td>Create wallet ownership challenge</td></tr>
+        <tr><td>POST</td><td><code>/payment-destinations</code></td><td>Verify and save a wallet</td></tr>
+        <tr><td>POST</td><td><code>/payment-destinations/:id/default</code></td><td>Set the default wallet</td></tr>
+        <tr><td>DELETE</td><td><code>/payment-destinations/:id</code></td><td>Remove a wallet</td></tr>
+      </table>
+      <h3>Payments and requests</h3>
+      <table>
+        <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+        <tr><td>POST</td><td><code>/payment-intents</code></td><td>Create a payment (Idempotency-Key)</td></tr>
+        <tr><td>GET</td><td><code>/payment-intents/:id</code></td><td>Read a payment</td></tr>
+        <tr><td>POST</td><td><code>/payment-intents/:id/estimate</code></td><td>Estimate network fee</td></tr>
+        <tr><td>POST</td><td><code>/payment-intents/:id/authorize</code></td><td>Submit wallet authorization</td></tr>
+        <tr><td>POST</td><td><code>/payment-intents/:id/prepare</code></td><td>Prepare and simulate the transaction</td></tr>
+        <tr><td>POST</td><td><code>/payment-intents/:id/submission</code></td><td>Report the broadcast hash</td></tr>
+        <tr><td>POST</td><td><code>/payment-intents/:id/cancel</code></td><td>Cancel</td></tr>
+        <tr><td>GET</td><td><code>/transactions</code></td><td>Paginated payment history</td></tr>
+        <tr><td>POST</td><td><code>/payment-requests</code></td><td>Create a request</td></tr>
+        <tr><td>GET</td><td><code>/payment-requests</code></td><td>List requests</td></tr>
+        <tr><td>POST</td><td><code>/payment-requests/:id/accept</code></td><td>Accept a request</td></tr>
+        <tr><td>POST</td><td><code>/payment-requests/:id/decline</code></td><td>Decline a request</td></tr>
+        <tr><td>GET</td><td><code>/wallet/balance</code></td><td>USDC balance</td></tr>
+        <tr><td>GET</td><td><code>/wallet/receipts</code></td><td>Imported inbound receipts</td></tr>
+        <tr><td>POST</td><td><code>/wallet/receipts</code></td><td>Verify and import a transaction hash</td></tr>
+        <tr><td>GET</td><td><code>/notifications</code></td><td>Notifications</td></tr>
+        <tr><td>POST</td><td><code>/notifications/read</code></td><td>Mark all as read</td></tr>
+      </table>
+      <h3>Integrations</h3>
+      <table>
+        <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+        <tr><td>POST</td><td><code>/integrations/discord/interactions</code></td><td>Signed Discord interactions</td></tr>
+        <tr><td>GET</td><td><code>/social-starts/:id</code></td><td>Resolve a Discord hand-off</td></tr>
+        <tr><td>GET</td><td><code>/chatgpt/connection</code></td><td>ChatGPT connection status</td></tr>
+        <tr><td>DELETE</td><td><code>/chatgpt/connection</code></td><td>Revoke ChatGPT</td></tr>
+        <tr><td>GET</td><td><code>/chatgpt/connect/:id</code></td><td>Read the consent request</td></tr>
+        <tr><td>POST</td><td><code>/chatgpt/connect/:id</code></td><td>Approve or deny consent</td></tr>
+      </table>
+    </section>
+
+    <section id="security" class="reveal">
+      <div class="sec-head"><span class="num">10</span><h2>Security model</h2></div>
+      <p class="sub-lead">Defence in depth around identity, authorization, transaction binding and operator visibility.</p>
+      <h3>Controls present</h3>
+      <ul>
+        <li>Helmet headers, <code>no-referrer</code>, no <code>X-Powered-By</code>.</li>
+        <li>Strict body limits: 24 KB API, 16 KB MCP, 4 KB token, 32 KB raw Discord.</li>
+        <li>Origin check on every non-GET API request.</li>
+        <li>HMAC-keyed IP rate limits with tighter buckets for auth.</li>
+        <li>Per-user Discord and ChatGPT limits.</li>
+        <li>Session cookies are <code>HttpOnly</code>, <code>Secure</code> on HTTPS and <code>SameSite=Lax</code>.</li>
+        <li>Session tokens, OAuth state, PKCE verifiers, link grants and API tokens are stored as SHA-256 digests.</li>
+        <li>Idempotency keys are fingerprinted; reused keys with different details are rejected.</li>
+        <li>Payment rows lock participants and re-check session revocation before commit.</li>
+        <li>Authorization signatures and calldata are bound to the exact intent and simulated before release.</li>
+        <li>Independent on-chain verification with confirmations and reorg detection.</li>
+        <li>Audit table plus alerts for repeated denials.</li>
+        <li>No secrets, social IDs or personal data are placed on-chain.</li>
+      </ul>
+      <div class="warn"><p><strong>Rotate exposed credentials.</strong> The recovered container environment contained live-looking Privy and database credentials. Rotate the Privy app secret, the Postgres password and <code>RATE_LIMIT_SECRET</code> before the next deployment.</p></div>
+      <h3>Production caveat</h3>
+      <p>The configuration accepts only <code>development</code>, <code>test</code> and <code>staging</code> for <code>APP_ENV</code>. A Railway production deployment therefore uses <code>APP_ENV=staging</code> with <code>NODE_ENV=production</code>. Document this in the runbook and revisit it before a mainnet release.</p>
+      <h3>Before real users</h3>
+      <ul>
+        <li>Move all secrets to a managed store and remove them from image metadata.</li>
+        <li>Add automated Postgres backups and restore drills.</li>
+        <li>Deliver <code>rails_alerts</code> to Discord/email.</li>
+        <li>Add CSP and HSTS at the proxy.</li>
+        <li>Add passkey/WebAuthn and step-up auth for high-value payments.</li>
+        <li>Commission an independent review of the payment state machine and Arc verification.</li>
+      </ul>
+    </section>
+
+    <section id="deploy" class="reveal">
+      <div class="sec-head"><span class="num">11</span><h2>Deployment</h2></div>
+      <p class="sub-lead">Railway runs two Node services and a Postgres volume. Only the web service needs a public domain.</p>
+      <h3>Railway</h3>
+      <ol>
+        <li>Link the project directory:
+          <pre><code>railway link -p &lt;project-id&gt; -e &lt;environment-id&gt;</code></pre>
+        </li>
+        <li>Set variables per service:
+          <ul>
+            <li><code>sails-api</code>: <code>DATABASE_URL</code>, <code>APP_URL</code>, <code>PRIVY_APP_ID</code>, <code>PRIVY_APP_SECRET</code>, <code>RATE_LIMIT_SECRET</code>, <code>APP_ENV</code>, <code>NODE_ENV</code>, <code>PAYMENT_PROVIDER</code>, <code>DISCORD_*</code>, <code>CHATGPT_*</code>.</li>
+            <li><code>sails-web</code>: Privy public config and any frontend API base.</li>
+          </ul>
+        </li>
+        <li>Deploy:
+          <pre><code>railway up --service sails-api
+railway up --service sails-web</code></pre>
+        </li>
+        <li>Set the API health check to <code>/api/v1/ready</code>.</li>
+        <li>Verify:
+          <pre><code>curl https://&lt;web-domain&gt;/api/v1/health
+curl https://&lt;web-domain&gt;/api/v1/ready
+curl https://&lt;web-domain&gt;/api/v1/config</code></pre>
+        </li>
+      </ol>
+      <h3>Docker</h3>
+      <div class="grid g2">
+        <div class="card"><span class="tag">API image</span><h4>Private service</h4><p>Node 22, production dependencies, non-root user, expose <code>4000</code>, start <code>node server.js</code>.</p></div>
+        <div class="card"><span class="tag">Web image</span><h4>Public service</h4><p><code>next build</code> with standalone output, expose <code>3000</code>, start <code>node server.js</code>.</p></div>
+      </div>
+      <h3>Migrations</h3>
+      <p>The API applies SQL migrations at boot (except in staging). They are sorted by filename, run inside a transaction under a Postgres advisory lock, recorded with a SHA-256 digest, and refused if an already-applied migration changed.</p>
+      <h3>Documentation site</h3>
+      <p>This page is a static file with no build step. The deploy command is:</p>
+      <pre><code>cd site
+vercel deploy --prod --yes</code></pre>
+      <p>It is intentionally public and has no sign-in gate.</p>
+    </section>
+
+    <section id="ops" class="reveal">
+      <div class="sec-head"><span class="num">12</span><h2>Operations</h2></div>
+      <p class="sub-lead">What to watch, what the worker does, and how to respond to an incident.</p>
+      <h3>Health</h3>
+      <ul>
+        <li><code>/api/v1/health</code> → <code>{"ok":true}</code>.</li>
+        <li><code>/api/v1/ready</code> → requires a worker heartbeat within two minutes.</li>
+      </ul>
+      <h3>Structured logs</h3>
+      <pre><code>{"event":"rails_listening","port":4000,"provider":"arc-testnet"}
+{"event":"security_alert","action":"payment.reconciliation_required","observations":1}
+{"event":"provider_unavailable","count":2}
+{"event":"request_failed","status":500,"correlationId":"..."}</code></pre>
+      <p>Use <code>X-Request-Id</code> / <code>correlationId</code> to trace a user report.</p>
+      <h3>Worker loop</h3>
+      <p>Every 10 seconds the worker reconciles submitted payments, expires stale intents and requests, prunes ephemeral identity/OAuth/rate-limit rows, aggregates security events into <code>rails_alerts</code>, and updates <code>rails_worker.updated_at</code>.</p>
+      <h3>Incident checklist</h3>
+      <ol>
+        <li>Check <code>/ready</code> and the worker heartbeat.</li>
+        <li>Check <code>rails_alerts</code> and recent <code>rails_audit</code> rows.</li>
+        <li>Check Arc RPC availability and the chain ID.</li>
+        <li>Check Postgres connections and disk.</li>
+        <li>If payments are stuck, do not manually mark them settled; inspect <code>rails_payment_submissions</code> and re-run reconciliation.</li>
+        <li>Rotate credentials if exposure is suspected.</li>
+      </ol>
+    </section>
+
+    <section id="troubleshooting" class="reveal">
+      <div class="sec-head"><span class="num">13</span><h2>Troubleshooting</h2></div>
+      <p class="sub-lead">The failures operators and integrators hit most often.</p>
+      <table>
+        <tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+        <tr><td>API exits: "Unsupported APP_ENV"</td><td><code>APP_ENV=production</code></td><td>Use <code>APP_ENV=staging</code> with <code>NODE_ENV=production</code></td></tr>
+        <tr><td>"Invalid APP_URL"</td><td>Path, query or trailing mismatch</td><td>Use the exact origin only</td></tr>
+        <tr><td>"Missing migration changed"</td><td>An applied SQL file was edited</td><td>Add a new migration instead</td></tr>
+        <tr><td>Discord verification fails</td><td>Wrong public key or body parsed before signature</td><td>Use the exact application public key; keep <code>express.raw</code> first</td></tr>
+        <tr><td>"Both members need a connected Discord account"</td><td>Missing link or verified wallet</td><td>Link Discord and verify a receiving wallet</td></tr>
+        <tr><td>ChatGPT connector unavailable</td><td>OAuth variables missing or invalid</td><td>Set both <code>CHATGPT_*</code> variables and restart</td></tr>
+        <tr><td><code>invalid_grant</code> at token exchange</td><td>Code expired (90s), reused, or PKCE mismatch</td><td>Restart the connection flow</td></tr>
+        <tr><td>Payment stuck <code>AUTHORIZED</code></td><td>Wallet did not broadcast or RPC lag</td><td>Report the hash; the worker discovers it</td></tr>
+        <tr><td><code>REORG_DETECTED</code></td><td>Block hash changed</td><td>Wait for review; do not resubmit blindly</td></tr>
+        <tr><td>Balance unavailable</td><td>Arc RPC down or wrong chain</td><td>Check <code>ARC_TESTNET_RPC</code> and chain ID</td></tr>
+      </table>
+    </section>
+
+    <section id="future" class="reveal">
+      <div class="sec-head"><span class="num">14</span><h2>Future Edition</h2></div>
+      <p class="sub-lead">Proposed next steps — clearly separated from the shipped, testnet behaviour above.</p>
+      <div class="note"><p>These are roadmap proposals, not current features. They should be scoped, tested and reviewed before being described as available.</p></div>
+      <h3>Near term</h3>
+      <ul>
+        <li>Restore the frontend source into version control and add CI.</li>
+        <li>Rotate credentials and move everything into a managed secret store.</li>
+        <li>Automate Postgres backups and restore drills.</li>
+        <li>Deliver <code>rails_alerts</code> to Discord and email.</li>
+        <li>Add end-to-end tests for Discord linking, hand-off and ChatGPT OAuth.</li>
+        <li>Add traces, payment-funnel metrics and RPC latency monitoring.</li>
+      </ul>
+      <h3>Product expansion</h3>
+      <ul>
+        <li>Multi-network support behind an explicit provider registry.</li>
+        <li>A production-grade payment provider with webhooks, idempotent settlement and dispute handling.</li>
+        <li>Saved contacts and an address book with privacy controls.</li>
+        <li>Richer requests: partial payment, expiry reminders, decline reasons.</li>
+        <li>Notification preferences and inbox push.</li>
+        <li>Team/merchant accounts with roles and approval policies.</li>
+        <li>Passkey/WebAuthn login and step-up authorization.</li>
+      </ul>
+      <h3>ChatGPT edition</h3>
+      <ul>
+        <li>Write-capable tools only behind a separate, explicitly approved OAuth scope.</li>
+        <li>Draft-only payment creation followed by a mandatory Sails review.</li>
+        <li>Request creation from ChatGPT with explicit user confirmation.</li>
+        <li>Richer reads: request status, contacts and receipts.</li>
+      </ul>
+      <h3>Platform edition</h3>
+      <ul>
+        <li>Public developer API with scoped keys and audit.</li>
+        <li>Webhooks for payment and request events.</li>
+        <li>Embeddable payment links and buttons.</li>
+        <li>Self-serve integration management for Discord and ChatGPT.</li>
+      </ul>
+    </section>
+
+    <section id="recovery" class="reveal">
+      <div class="sec-head"><span class="num">15</span><h2>Recovery notes</h2></div>
+      <p class="sub-lead">Where this documentation and source came from — and what is still missing.</p>
+      <p>The original working copy at <code>/home/chief/rails-v1</code> was deleted. The surviving Docker images were inspected:</p>
+      <table>
+        <tr><th>Image</th><th>What survived</th></tr>
+        <tr><td><code>rails-v1-api:expansion-check</code></td><td>Full backend JavaScript source at <code>/app/backend</code> — recovered.</td></tr>
+        <tr><td><code>rails-v1-web:expansion-check</code></td><td>Compiled Next.js standalone output at <code>/app/frontend</code>; no TypeScript source.</td></tr>
+        <tr><td><code>postgres:16-alpine</code></td><td>The attached volume, if present, contains the live schema and data.</td></tr>
+      </table>
+      <p>The recovered backend may not be byte-identical to the final Railway release <code>9bc86a4</code>; the live <code>/api/v1/config</code> response contains a few newer fields. Treat the live deployment as the source of truth for behaviour until the full frontend source and final backend commit are restored.</p>
+      <div class="ok"><p><strong>What is safe to share:</strong> this page, the architecture, the integration setup and the redacted API reference. <strong>Never share:</strong> <code>.env</code>, <code>local.env</code>, database dumps, private keys, Privy secrets or session cookies.</p></div>
+    </section>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>Sails · Technical documentation · Arc Testnet</span>
+    <span><a href="#top">Back to top ↑</a> · <a href="https://sails-web-production-1b17c629.up.railway.app" target="_blank" rel="noopener">Live app ↗</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // Copy buttons on code blocks
+  document.querySelectorAll('pre').forEach(function(pre){
+    var btn=document.createElement('button');
+    btn.className='copy'; btn.type='button'; btn.textContent='Copy';
+    btn.addEventListener('click',function(){
+      var code=pre.querySelector('code');
+      var text=code?code.innerText:pre.innerText;
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){
+          btn.textContent='Copied'; setTimeout(function(){btn.textContent='Copy'},1400);
+        }).catch(function(){btn.textContent='Select';});
+      }else{
+        var r=document.createRange(); r.selectNodeContents(code||pre);
+        var s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        btn.textContent='Selected';
+      }
+    });
+    pre.appendChild(btn);
+  });
+
+  // Active section in sidebar
+  var links=Array.prototype.slice.call(document.querySelectorAll('#navlinks a'));
+  var map={};
+  links.forEach(function(a){
+    var id=a.getAttribute('href').slice(1);
+    var el=document.getElementById(id);
+    if(el) map[id]=a;
+  });
+  var current=null;
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        var id=e.target.id;
+        if(map[id]){
+          if(current) current.classList.remove('active');
+          current=map[id]; current.classList.add('active');
+        }
+      }
+    });
+  },{rootMargin:'-20% 0px -70% 0px',threshold:0});
+  document.querySelectorAll('section[id]').forEach(function(s){obs.observe(s)});
+
+  // Reveal on scroll
+  var rev=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); rev.unobserve(e.target);} });
+  },{rootMargin:'0px 0px -8% 0px',threshold:.02});
+  document.querySelectorAll('.reveal').forEach(function(el){rev.observe(el)});
+
+  // Expand/collapse: hide every section body after the heading
+  function setCollapsed(collapsed){
+    document.querySelectorAll('main section').forEach(function(sec){
+      var head=sec.querySelector('.sec-head');
+      var nodes=Array.prototype.slice.call(sec.children);
+      var after=false;
+      nodes.forEach(function(node){
+        if(node===head){after=true;return;}
+        if(after) node.style.display=collapsed?'none':'';
+      });
+    });
+    document.getElementById('expandAll').textContent=collapsed?'Expand all':'Expanded';
+  }
+  document.getElementById('collapseAll').addEventListener('click',function(){setCollapsed(true)});
+  document.getElementById('expandAll').addEventListener('click',function(){setCollapsed(false)});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+.vercel/
+site/.vercel/
+.env
+.env.*
+*.env
+*.log
+.DS_Store

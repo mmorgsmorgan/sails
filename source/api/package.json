@@ -1,0 +1,25 @@
+{
+  "name": "@rails/backend",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --env-file-if-exists=.env --watch server.js",
+    "migrate": "node --env-file-if-exists=.env v1/migrate.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@privy-io/node": "^0.42.0",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "express": "^5.2.1",
+    "helmet": "^8.1.0",
+    "pg": "8.23.1",
+    "viem": "2.58.7"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
