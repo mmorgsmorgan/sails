@@ -4,7 +4,8 @@
 **Status:** Live on Arc Testnet  
 **Documented:** 14 December 2026  
 **Live app:** https://sails-web-production-1b17c629.up.railway.app  
-**Live guide:** https://sails-web-production-1b17c629.up.railway.app/docs
+**Live guide:** https://sails-web-production-1b17c629.up.railway.app/docs  
+**Hosted documentation:** https://sails-docs.vercel.app
 
 ---
 

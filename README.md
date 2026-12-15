@@ -1,5 +1,7 @@
 # Sails — Source Recovery & Documentation
 
+Hosted documentation: **https://sails-docs.vercel.app**
+
 This repository contains:
 
 - `site/index.html` — the standalone documentation page hosted on Vercel.
